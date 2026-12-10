@@ -7,7 +7,6 @@
   "client": [
     "AbstractButtonMixin",
     "AbstractClientPlayerMixin",
-    "AbstractContainerScreenAccessor",
     "AbstractContainerScreenMixin",
     "AbstractSliderButtonMixin",
     "BeaconRendererMixin",

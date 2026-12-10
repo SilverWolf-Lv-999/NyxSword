@@ -35,4 +35,8 @@ public abstract class GameRendererMixin {
             cir.setReturnValue((double) Zoom.INSTANCE.applyZoom(cir.getReturnValue().floatValue()));
         }
     }
+    @Inject(method = "renderConfusionOverlay", at = @At("HEAD"), cancellable = true)
+    private void nyx$nausea(CallbackInfo info) {
+        if (NoRenderer.INSTANCE.shouldDisableNauseaOverlay()) info.cancel();
+    }
 }

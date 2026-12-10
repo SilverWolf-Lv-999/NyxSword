@@ -31,8 +31,7 @@ public final class WebUtility {
         .followRedirects(HttpClient.Redirect.NORMAL)
         .build();
 
-    private WebUtility() {
-    }
+
 
     public static HttpClient client() {
         return HTTP_CLIENT;

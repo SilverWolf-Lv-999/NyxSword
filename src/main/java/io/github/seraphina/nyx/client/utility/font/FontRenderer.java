@@ -121,6 +121,7 @@ public final class FontRenderer implements AutoCloseable {
     }
 
     public void drawString(String text, float x, float y, int color) {
+        if (text != null) text = io.github.seraphina.nyx.client.events.api.EventManager.post(new io.github.seraphina.nyx.client.events.impl.TextEvent(text)).getText();
         if (!canRender(text, color)) {
             return;
         }

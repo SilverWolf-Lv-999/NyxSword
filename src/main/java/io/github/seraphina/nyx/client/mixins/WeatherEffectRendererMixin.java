@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LevelRenderer.class)
 public class WeatherEffectRendererMixin {
-    @Inject(method = "renderSnowAndRain", at = @At("HEAD"), cancellable = true)
+    @Inject(method = {"renderSnowAndRain", "tickRain"}, at = @At("HEAD"), cancellable = true)
     private void nyx$hide(CallbackInfo info) {
         if (NoRenderer.INSTANCE.shouldDisableWeather()) info.cancel();
     }

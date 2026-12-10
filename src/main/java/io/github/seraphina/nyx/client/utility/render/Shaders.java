@@ -10,8 +10,7 @@ public final class Shaders {
    public static Shader SHADOW_MASK;
    public static Shader GLOW;
 
-   private Shaders() {
-   }
+
 
    public static void init() {
       if (FONT == null) {

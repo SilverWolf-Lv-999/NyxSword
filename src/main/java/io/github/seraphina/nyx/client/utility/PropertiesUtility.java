@@ -7,8 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 
 public final class PropertiesUtility {
-    private PropertiesUtility() {
-    }
+
 
     public static Properties loadResource(String resourcePath) {
         Properties properties = new Properties();

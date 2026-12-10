@@ -5,7 +5,7 @@ import com.mojang.math.Axis;
 import io.github.seraphina.nyx.client.events.api.EventManager;
 import io.github.seraphina.nyx.client.events.impl.RenderItemInHandEvent;
 import io.github.seraphina.nyx.client.module.visual.Animations;
-import io.github.seraphina.nyx.client.utility.ItemSpoofVisual;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -73,16 +73,13 @@ public abstract class ItemInHandRendererMixin {
             return;
         }
 
-        boolean spoofItem = ItemSpoofVisual.isEnabled();
         boolean disableEquipProgress = Animations.INSTANCE.shouldDisableEquipProgress();
         boolean oldHit = Animations.INSTANCE.shouldUseOldHit() && !this.minecraft.player.isHandsBusy();
-        if (!spoofItem && !disableEquipProgress && !oldHit) {
+        if (!disableEquipProgress && !oldHit) {
             return;
         }
 
-        ItemStack mainStack = spoofItem
-                ? ItemSpoofVisual.getMainHandItem()
-                : this.minecraft.player.getMainHandItem();
+        ItemStack mainStack = this.minecraft.player.getMainHandItem();
         this.mainHandItem = mainStack;
         this.mainHandHeight = 1.0F;
         this.oMainHandHeight = 1.0F;
@@ -95,7 +92,7 @@ public abstract class ItemInHandRendererMixin {
         }
     }
 
-    
+
 
     @Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
     private void nyx$renderBlockAnimation(
@@ -270,9 +267,6 @@ public abstract class ItemInHandRendererMixin {
 
     @Overwrite
     public void renderItem(LivingEntity entity, ItemStack stack, ItemDisplayContext displayContext, boolean leftHand, PoseStack poseStack, MultiBufferSource nodeCollector, int packedLight) {
-        if (this.nyx$shouldRenderSpoofedMainHand(entity, displayContext)) {
-            stack = ItemSpoofVisual.getMainHandItem();
-        }
 
         if (!stack.isEmpty()) {
             RenderItemInHandEvent event = new RenderItemInHandEvent(entity, stack, displayContext, poseStack, nodeCollector, packedLight);
@@ -301,18 +295,9 @@ public abstract class ItemInHandRendererMixin {
 
     }
 
-    private boolean nyx$shouldRenderSpoofedMainHand(LivingEntity entity, ItemDisplayContext displayContext) {
-        if (!ItemSpoofVisual.isEnabled() || entity != this.minecraft.player || this.minecraft.player == null) {
-            return false;
-        }
 
-        ItemDisplayContext mainHandContext = this.minecraft.player.getMainArm() == HumanoidArm.RIGHT
-                ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
-                : ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
-        return displayContext == mainHandContext;
-    }
-    @Redirect(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(DDD)V"))
-    private void nyx$smoothSwing(PoseStack pose, double x, double y, double z) {
+    @Redirect(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V"))
+    private void nyx$smoothSwing(PoseStack pose, float x, float y, float z) {
         if (!Animations.INSTANCE.shouldUseSmoothSwing()) pose.translate(x, y, z);
     }
 }

@@ -51,28 +51,7 @@ public abstract class OptionScreenMixin extends Screen {
         }
     }
 
-    @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        if (!this.nyx$shouldSlideIn()) {
-            super.render(guiGraphics, mouseX, mouseY, partialTick);
-            return;
-        }
 
-        float progress = this.nyx$slideProgress();
-        if (progress >= 1.0F) {
-            super.render(guiGraphics, mouseX, mouseY, partialTick);
-            return;
-        }
-
-        float yOffset = -this.height * (1.0F - this.nyx$easeOutCubic(progress));
-        guiGraphics.pose().pushPose();
-        try {
-            guiGraphics.pose().translate(0.0F, yOffset, 0);
-            super.render(guiGraphics, mouseX, Math.round(mouseY - yOffset), partialTick);
-        } finally {
-            guiGraphics.pose().popPose();
-        }
-    }
 
     @Unique
     private boolean nyx$shouldSlideIn() {
@@ -89,5 +68,17 @@ public abstract class OptionScreenMixin extends Screen {
     private float nyx$easeOutCubic(float value) {
         float inverse = 1.0F - Math.max(0.0F, Math.min(1.0F, value));
         return 1.0F - inverse * inverse * inverse;
+    }
+    @Inject(method = "render", at = @At("HEAD"))
+    private void nyx$beginSlide(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo info) {
+        graphics.pose().pushPose();
+        if (this.nyx$shouldSlideIn()) {
+            float progress = this.nyx$slideProgress();
+            graphics.pose().translate(0.0F, -this.height * (1.0F - this.nyx$easeOutCubic(progress)), 0.0F);
+        }
+    }
+    @Inject(method = "render", at = @At("RETURN"))
+    private void nyx$endSlide(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo info) {
+        graphics.pose().popPose();
     }
 }

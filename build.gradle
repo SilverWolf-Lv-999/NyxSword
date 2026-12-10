@@ -31,19 +31,37 @@ repositories {
     maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
 }
 
+configurations { videoRuntime }
+def videoLibrary = tasks.register('videoLibrary', Zip) {
+    archiveFileName = 'nyx-video-runtime.jar'
+    destinationDirectory = layout.buildDirectory.dir('videoRuntime')
+    from({ configurations.videoRuntime.collect { zipTree(it) } }) { include 'org/bytedeco/**' }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
 dependencies {
+    minecraftLibrary files(videoLibrary)
     implementation 'io.github.llamalad7:mixinextras-forge:0.3.5'
     implementation 'io.github.llamalad7:mixinextras-common:0.3.5'
     annotationProcessor 'io.github.llamalad7:mixinextras-common:0.3.5'
-    jarJar(group: 'io.github.llamalad7', name: 'mixinextras-forge', version: '[0.3.5,0.4)')
+    jarJar(group: 'io.github.llamalad7', name: 'mixinextras-forge', version: '0.3.5') {
+        jarJar.ranged(it, '[0.3.5,0.4)')
+    }
     implementation('org.bytedeco:javacv:1.5.13') { transitive = false }
     implementation 'org.bytedeco:ffmpeg:8.0.1-1.5.13'
+    videoRuntime('org.bytedeco:javacv:1.5.13') { transitive = false }
+    videoRuntime('org.bytedeco:javacpp:1.5.13') { transitive = false }
+    videoRuntime('org.bytedeco:ffmpeg:8.0.1-1.5.13') { transitive = false }
     runtimeOnly 'org.bytedeco:ffmpeg-platform:8.0.1-1.5.13'
+    ['windows-x86_64', 'linux-x86_64', 'linux-arm64', 'macosx-x86_64', 'macosx-arm64'].each { platform ->
+        videoRuntime(group: 'org.bytedeco', name: 'javacpp', version: '1.5.13', classifier: platform) { transitive = false }
+        videoRuntime(group: 'org.bytedeco', name: 'ffmpeg', version: '8.0.1-1.5.13', classifier: platform) { transitive = false }
+    }
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
     compileOnly 'org.projectlombok:lombok:1.18.42'
     annotationProcessor 'org.projectlombok:lombok:1.18.42'
-    implementation 'org.luaj:luaj-jse:3.0.1'
+    minecraftLibrary 'org.luaj:luaj-jse:3.0.1'
     jarJar(group: 'org.luaj', name: 'luaj-jse', version: '[3.0.1,4.0)')
 }
 jarJar.enable()
@@ -63,4 +81,14 @@ tasks.withType(JavaCompile).configureEach {
 tasks.named('jar', Jar) {
     manifest.attributes('MixinConfigs': 'nyxclient.mixins.json')
     finalizedBy 'reobfJar'
+}
+
+reobf { jarJar {} }
+tasks.named('jarJar') { finalizedBy 'reobfJarJar' }
+
+tasks.withType(Jar).configureEach {
+    from({ project.configurations.videoRuntime.collect { zipTree(it) } }) {
+        include 'org/bytedeco/**'
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }

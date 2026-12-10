@@ -7,8 +7,7 @@ import org.joml.Vector4f;
 public final class MathUtility {
     private static final float SNAP_EPSILON = 0.001F;
 
-    private MathUtility() {
-    }
+
 
     public static float clamp(float value, float min, float max) {
         return Math.max(min, Math.min(max, value));

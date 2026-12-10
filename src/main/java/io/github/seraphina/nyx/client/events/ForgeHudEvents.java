@@ -105,4 +105,16 @@ public class ForgeHudEvents {
     public static void release(net.minecraftforge.client.event.ScreenEvent.MouseButtonReleased.Pre event) {
         if (event.getScreen() instanceof net.minecraft.client.gui.screens.ChatScreen && io.github.seraphina.nyx.client.manager.HUDManager.stopDragging()) event.setCanceled(true);
     }
+    @SubscribeEvent
+    public static void press(net.minecraftforge.client.event.ScreenEvent.MouseButtonPressed.Pre event) {
+        if (event.getScreen() instanceof net.minecraft.client.gui.screens.ChatScreen && io.github.seraphina.nyx.client.manager.HUDManager.startDragging(event.getMouseX(), event.getMouseY(), event.getButton())) event.setCanceled(true);
+    }
+    @SubscribeEvent
+    public static void scroll(net.minecraftforge.client.event.ScreenEvent.MouseScrolled.Pre event) {
+        if (event.getScreen() instanceof net.minecraft.client.gui.screens.ChatScreen && io.github.seraphina.nyx.client.manager.HUDManager.scaleHovered(event.getMouseX(), event.getMouseY(), event.getScrollDelta())) event.setCanceled(true);
+    }
+    @SubscribeEvent
+    public static void editor(net.minecraftforge.client.event.ScreenEvent.Render.Post event) {
+        if (event.getScreen() instanceof net.minecraft.client.gui.screens.ChatScreen) io.github.seraphina.nyx.client.manager.HUDManager.renderEditor(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTick());
+    }
 }

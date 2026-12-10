@@ -18,7 +18,6 @@ local ACTIVE = 0xFF0FAFE9
 local MODULE_HEADER = 30
 local MODULE_ROW = 15
 
-local volume_popup = 0
 
 local function clamp(value, minimum, maximum)
     return math.max(minimum, math.min(maximum, value))
@@ -176,7 +175,6 @@ local function render_modal(state)
 end
 
 function screen.init(state)
-    volume_popup = 0
 end
 
 function screen.render(state)

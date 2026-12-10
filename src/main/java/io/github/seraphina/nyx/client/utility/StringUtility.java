@@ -17,8 +17,7 @@ public final class StringUtility {
         "(?i)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?:com|net|org|gg|io|me|xyz|club|cn|cc|fun|top|vip|pro|dev|site|online|store|network|world)(?::\\d{1,5})?"
     );
 
-    private StringUtility() {
-    }
+
 
     public static String readString(String path) {
         return readString(Path.of(path));

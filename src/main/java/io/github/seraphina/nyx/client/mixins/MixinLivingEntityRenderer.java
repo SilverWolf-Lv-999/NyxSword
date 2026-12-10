@@ -11,7 +11,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.*;
-import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 
 @Mixin(LivingEntityRenderer.class)
 public abstract class MixinLivingEntityRenderer {
@@ -34,12 +35,9 @@ public abstract class MixinLivingEntityRenderer {
         ESP.INSTANCE.captureModelBones(entity, ((LivingEntityRenderer)(Object)this).getModel(), pose, Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
     }
 
-    @ModifyArgs(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/EntityModel;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V"))
-    private void nyx$tint(Args args) {
+    @WrapOperation(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/EntityModel;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V"))
+    private void nyx$tint(net.minecraft.client.model.EntityModel<?> model, PoseStack pose, com.mojang.blaze3d.vertex.VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha, Operation<Void> original) {
         int tint = Shader.INSTANCE.getModelTint(nyx$entity, Chams.INSTANCE.getModelTint(nyx$entity, -1));
-        args.set(4, (float)args.get(4) * ((tint >> 16) & 255) / 255F);
-        args.set(5, (float)args.get(5) * ((tint >> 8) & 255) / 255F);
-        args.set(6, (float)args.get(6) * (tint & 255) / 255F);
-        args.set(7, (float)args.get(7) * ((tint >>> 24) & 255) / 255F);
+        original.call(model, pose, vertices, light, overlay, red * ((tint >> 16) & 255) / 255F, green * ((tint >> 8) & 255) / 255F, blue * (tint & 255) / 255F, alpha * ((tint >>> 24) & 255) / 255F);
     }
 }

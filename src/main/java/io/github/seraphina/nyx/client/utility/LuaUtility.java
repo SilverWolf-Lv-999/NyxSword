@@ -17,8 +17,7 @@ import java.util.Map;
 public final class LuaUtility {
     private static final String DEFAULT_NAMESPACE = "nyxclient";
 
-    private LuaUtility() {
-    }
+
 
     public static Globals createGlobals() {
         return JsePlatform.standardGlobals();

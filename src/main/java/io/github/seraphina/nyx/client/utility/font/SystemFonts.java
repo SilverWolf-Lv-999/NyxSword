@@ -18,8 +18,7 @@ public final class SystemFonts {
     private static List<Font> fonts = List.of();
     private static List<String> familyNames = List.of();
 
-    private SystemFonts() {
-    }
+
 
     public static synchronized void load() {
         Font[] allFonts = GraphicsEnvironment.getLocalGraphicsEnvironment().getAllFonts();

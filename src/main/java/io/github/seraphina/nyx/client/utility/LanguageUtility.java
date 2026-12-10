@@ -17,8 +17,7 @@ public final class LanguageUtility {
     private static Properties defaultProperties = new Properties();
     private static Properties languageProperties = new Properties();
 
-    private LanguageUtility() {
-    }
+
 
     public static String translate(String key) {
         if (key == null || key.isEmpty()) {

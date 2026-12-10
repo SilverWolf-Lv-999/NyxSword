@@ -80,8 +80,7 @@ public final class Render2DUtility {
     private static int bloomVao;
     private static int glowVao;
 
-    private Render2DUtility() {
-    }
+
 
     public interface VertexProjector {
         float projectX(float x, float y);
@@ -1259,7 +1258,7 @@ public final class Render2DUtility {
 
     public static VertexConsumer addVertexWithProjection(VertexConsumer consumer, Matrix3x2f pose, @Nullable VertexProjector projector, float x, float y) {
         float px = transformX(pose, x, y), py = transformY(pose, x, y);
-        return consumer.vertex(projector == null ? px : projector.projectX(px, py), projector == null ? py : projector.projectY(px, py), 0);
+        return consumer.vertex(projector == null ? px : projector.projectX(px, py), projector == null ? py : projector.projectY(px, py), currentGraphics().pose().last().pose().m32());
     }
 
     @Nullable
@@ -2778,7 +2777,7 @@ public final class Render2DUtility {
 
         private void closeTexture() {
             if (this.view != null) {
-                
+
                 this.view = null;
             }
             if (this.texture != null) {

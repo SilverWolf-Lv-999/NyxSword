@@ -195,12 +195,6 @@ public class ModernGui extends Module {
     private static final int TAB_SPECTATOR_TEXT = 0x99FFFFFF;
     private static final int TAB_SCORE_TEXT = 0xFFD0D4DE;
     private static final int TAB_DIVIDER = 0x33FFFFFF;
-    private static final ResourceLocation PING_UNKNOWN_SPRITE = new ResourceLocation("icon/ping_unknown");
-    private static final ResourceLocation PING_1_SPRITE = new ResourceLocation("icon/ping_1");
-    private static final ResourceLocation PING_2_SPRITE = new ResourceLocation("icon/ping_2");
-    private static final ResourceLocation PING_3_SPRITE = new ResourceLocation("icon/ping_3");
-    private static final ResourceLocation PING_4_SPRITE = new ResourceLocation("icon/ping_4");
-    private static final ResourceLocation PING_5_SPRITE = new ResourceLocation("icon/ping_5");
 
 
     private static final float CONTAINER_RADIUS = 8.0F;
@@ -801,7 +795,7 @@ public class ModernGui extends Module {
         renderExperienceBarFill(x, y);
     }
 
-    
+
 
     public void renderContainerBackground(GuiGraphics graphics, int left, int top, int width, int height, List<Slot> slots) {
         if (!shouldReplaceContainers()) {
@@ -1337,25 +1331,7 @@ public class ModernGui extends Module {
         smallFont.drawCenteredString(text, x + width * 0.5F, y - (smallFont.getLineHeight() - TAB_SCORE_HEART_HEIGHT) * 0.5F - 0.25F, TAB_TEXT);
     }
 
-    private ResourceLocation pingSprite(PlayerInfo playerInfo) {
-        int latency = playerInfo.getLatency();
-        if (latency < 0) {
-            return PING_UNKNOWN_SPRITE;
-        }
-        if (latency < 150) {
-            return PING_5_SPRITE;
-        }
-        if (latency < 300) {
-            return PING_4_SPRITE;
-        }
-        if (latency < 600) {
-            return PING_3_SPRITE;
-        }
-        if (latency < 1000) {
-            return PING_2_SPRITE;
-        }
-        return PING_1_SPRITE;
-    }
+
 
     private String[] messageLines(FontRenderer font, @Nullable Component component, float maxWidth) {
         if (component == null) {
@@ -1551,21 +1527,21 @@ public class ModernGui extends Module {
         Render2DUtility.drawRoundedHorizontalGradientRect(fillX, fillY, fillWidth, fillHeight, radius, EXP_START, EXP_END);
     }
 
-    
 
-    
 
-    
 
-    
+
+
+
+
 
     private ContextualBarMode contextualBarMode() {
         return mc.player != null && mc.gameMode != null && mc.gameMode.hasExperience() && !mc.player.isPassenger() ? ContextualBarMode.EXPERIENCE : ContextualBarMode.NONE;
     }
 
-    
 
-    
+
+
 
     private void drawBarBase(float x, float y, int accentColor) {
         Render2DUtility.drawDropShadow(x, y, BAR_WIDTH, BAR_HEIGHT, BAR_RADIUS, 0.0F, 0.5F, 6.0F, SHADOW);
