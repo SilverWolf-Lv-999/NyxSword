@@ -35,7 +35,7 @@ local CONTROL_BORDER = 0x22FFFFFF
 local CONTROL_BORDER_HOVER = 0x663D81F7
 local ACCENT = 0xFF3D81F7
 
-local main_button_labels = {"Single Player", "Muti Player", "Alt Manager", "Option", "Exit"}
+local main_button_labels = {"Single Player", "Muti Player", "Option", "Exit"}
 local button_hover = {}
 
 function common.clamp(value, minimum, maximum)

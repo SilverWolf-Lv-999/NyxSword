@@ -135,7 +135,7 @@ public final class MutiPlayerUI extends LuaScreen {
 
     private static final String MAIN_TITLE = "Nyx Client";
     private static final String MULTIPLAYER_TITLE = "Muti Player";
-    private static final String[] MAIN_BUTTON_LABELS = {"Single Player", "Muti Player", "Alt Manager", "Option", "Exit"};
+    private static final String[] MAIN_BUTTON_LABELS = {"Single Player", "Muti Player", "Option", "Exit"};
     private static final Component CANT_RESOLVE_TEXT = Component.translatable("multiplayer.status.cannot_resolve").withStyle(ChatFormatting.RED);
     private static final Component CANT_CONNECT_TEXT = Component.translatable("multiplayer.status.cannot_connect").withStyle(ChatFormatting.RED);
 
@@ -249,6 +249,12 @@ public final class MutiPlayerUI extends LuaScreen {
             servers.add(server);
         }
 
+        state.put("servers", servers);
+        state.put("loaded", this.serversLoaded);
+        state.put("interactive", isInteractive());
+        state.put("transition_progress", this.transitionProgress);
+        state.put("content_progress", this.contentSwitchProgress);
+        state.put("exiting", this.exiting);
         state.put("can_join", selectedEntry() != null);
         state.put("can_edit", selectedOnlineServer() != null);
         state.put("can_delete", selectedOnlineServer() != null);
