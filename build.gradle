@@ -1,0 +1,66 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '6.0.54'
+    id 'org.spongepowered.mixin' version '0.7.38'
+}
+
+version = mod_version
+group = mod_group_id
+base { archivesName = mod_id }
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'info'
+            mods { nyxclient { source sourceSets.main } }
+        }
+    }
+}
+
+mixin {
+    add sourceSets.main, 'nyxclient.refmap.json'
+    config 'nyxclient.mixins.json'
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+}
+
+dependencies {
+    implementation 'io.github.llamalad7:mixinextras-forge:0.3.5'
+    implementation 'io.github.llamalad7:mixinextras-common:0.3.5'
+    annotationProcessor 'io.github.llamalad7:mixinextras-common:0.3.5'
+    jarJar(group: 'io.github.llamalad7', name: 'mixinextras-forge', version: '[0.3.5,0.4)')
+    implementation('org.bytedeco:javacv:1.5.13') { transitive = false }
+    implementation 'org.bytedeco:ffmpeg:8.0.1-1.5.13'
+    runtimeOnly 'org.bytedeco:ffmpeg-platform:8.0.1-1.5.13'
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    compileOnly 'org.projectlombok:lombok:1.18.42'
+    annotationProcessor 'org.projectlombok:lombok:1.18.42'
+    implementation 'org.luaj:luaj-jse:3.0.1'
+    jarJar(group: 'org.luaj', name: 'luaj-jse', version: '[3.0.1,4.0)')
+}
+jarJar.enable()
+
+tasks.named('processResources', ProcessResources) {
+    def properties = [mod_id: mod_id, mod_name: mod_name, mod_version: mod_version,
+                      mod_license: mod_license, mod_authors: mod_authors]
+    inputs.properties properties
+    filesMatching('META-INF/mods.toml') { expand properties }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '2000']
+}
+
+tasks.named('jar', Jar) {
+    manifest.attributes('MixinConfigs': 'nyxclient.mixins.json')
+    finalizedBy 'reobfJar'
+}
