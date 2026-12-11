@@ -1,10 +1,9 @@
-package io.github.seraphina.nyx.client.module.visual;
+package io.github.seraphina.nyx.client.module.client;
 
 import io.github.seraphina.nyx.client.manager.FriendManager;
 import io.github.seraphina.nyx.client.module.Category;
 import io.github.seraphina.nyx.client.module.Module;
 import io.github.seraphina.nyx.client.module.ModuleInfo;
-import io.github.seraphina.nyx.client.module.client.Friend;
 import io.github.seraphina.nyx.client.value.ValueBuild;
 import io.github.seraphina.nyx.client.value.impl.BoolValue;
 import net.minecraft.world.entity.Entity;
@@ -14,7 +13,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 
-@ModuleInfo(name = "nyxclient.module.target.name", description = "nyxclient.module.target.description", category = Category.VISUAL)
+@ModuleInfo(name = "nyxclient.module.target.name", description = "nyxclient.module.target.description", category = Category.CLIENT)
 public class Target extends Module {
     public static final Target INSTANCE = new Target();
 

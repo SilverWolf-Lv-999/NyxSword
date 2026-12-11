@@ -8,7 +8,7 @@ import io.github.seraphina.nyx.client.module.Category;
 import io.github.seraphina.nyx.client.module.Module;
 import io.github.seraphina.nyx.client.module.ModuleInfo;
 import io.github.seraphina.nyx.client.module.client.Friend;
-import io.github.seraphina.nyx.client.module.visual.Target;
+import io.github.seraphina.nyx.client.module.client.Target;
 import io.github.seraphina.nyx.client.utility.Render3DUtility;
 import io.github.seraphina.nyx.client.value.ValueBuild;
 import io.github.seraphina.nyx.client.value.impl.BoolValue;

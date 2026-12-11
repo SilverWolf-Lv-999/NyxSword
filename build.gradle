@@ -87,6 +87,12 @@ reobf { jarJar {} }
 tasks.named('jarJar') { finalizedBy 'reobfJarJar' }
 
 tasks.withType(Jar).configureEach {
+    manifest.attributes(
+            'Premain-Class': 'io.github.seraphina.nyx.sys.agent.NyxMain',
+            'Agent-Class': 'io.github.seraphina.nyx.sys.agent.NyxMain',
+            'Can-Redefine-Classes': 'true',
+            'Can-Retransform-Classes': 'true'
+    )
     from({ project.configurations.videoRuntime.collect { zipTree(it) } }) {
         include 'org/bytedeco/**'
     }
