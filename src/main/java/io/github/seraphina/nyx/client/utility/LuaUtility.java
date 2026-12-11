@@ -48,7 +48,7 @@ public final class LuaUtility {
             if (separator <= 0 || separator >= normalized.length() - 1) {
                 throw new IllegalArgumentException("Invalid asset path: " + path);
             }
-            return new ResourceLocation(
+            return  ResourceLocation.fromNamespaceAndPath(
                 normalized.substring(0, separator),
                 normalized.substring(separator + 1)
             );
@@ -56,12 +56,12 @@ public final class LuaUtility {
 
         int namespaceSeparator = normalized.indexOf(':');
         if (namespaceSeparator >= 0) {
-            return new ResourceLocation(
+            return ResourceLocation.fromNamespaceAndPath(
                 normalized.substring(0, namespaceSeparator),
                 normalized.substring(namespaceSeparator + 1)
             );
         }
-        return new ResourceLocation(DEFAULT_NAMESPACE, normalized);
+        return  ResourceLocation.fromNamespaceAndPath(DEFAULT_NAMESPACE, normalized);
     }
 
     public static LuaValue toLua(Object value) {

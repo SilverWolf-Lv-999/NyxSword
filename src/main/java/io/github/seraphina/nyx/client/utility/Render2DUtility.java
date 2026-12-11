@@ -1140,7 +1140,20 @@ public final class Render2DUtility {
         }
 
         GuiGraphics graphics = currentGraphics();
-        graphics.enableScissor(floor(x), floor(y), ceil(x + width), ceil(y + height));
+        Matrix3x2f pose = guiPose(graphics);
+        float x0 = transformX(pose, x, y);
+        float y0 = transformY(pose, x, y);
+        float x1 = transformX(pose, x + width, y);
+        float y1 = transformY(pose, x + width, y);
+        float x2 = transformX(pose, x + width, y + height);
+        float y2 = transformY(pose, x + width, y + height);
+        float x3 = transformX(pose, x, y + height);
+        float y3 = transformY(pose, x, y + height);
+        float minX = Math.min(Math.min(x0, x1), Math.min(x2, x3));
+        float minY = Math.min(Math.min(y0, y1), Math.min(y2, y3));
+        float maxX = Math.max(Math.max(x0, x1), Math.max(x2, x3));
+        float maxY = Math.max(Math.max(y0, y1), Math.max(y2, y3));
+        graphics.enableScissor(floor(minX), floor(minY), ceil(maxX), ceil(maxY));
         try {
             action.run();
         } finally {
