@@ -31,7 +31,10 @@ repositories {
     maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
 }
 
-configurations { videoRuntime }
+configurations {
+    videoRuntime
+    agentAsm
+}
 def videoLibrary = tasks.register('videoLibrary', Zip) {
     archiveFileName = 'nyx-video-runtime.jar'
     destinationDirectory = layout.buildDirectory.dir('videoRuntime')
@@ -40,6 +43,7 @@ def videoLibrary = tasks.register('videoLibrary', Zip) {
 }
 
 dependencies {
+    agentAsm 'org.ow2.asm:asm-tree:9.7.1'
     minecraftLibrary files(videoLibrary)
     implementation 'io.github.llamalad7:mixinextras-forge:0.3.5'
     implementation 'io.github.llamalad7:mixinextras-common:0.3.5'
@@ -66,7 +70,22 @@ dependencies {
 }
 jarJar.enable()
 
+def agentRuntime = tasks.register('agentRuntime', Zip) {
+    dependsOn tasks.named('compileJava')
+    archiveFileName = 'agent-runtime.jar'
+    destinationDirectory = layout.buildDirectory.dir('agent')
+    from(sourceSets.main.output.classesDirs) {
+        include 'io/github/seraphina/nyx/sys/agent/**'
+        exclude 'io/github/seraphina/nyx/sys/agent/NyxMain.class'
+    }
+    from({ configurations.agentAsm.collect { zipTree(it) } }) {
+        include 'org/objectweb/asm/**'
+    }
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+}
+
 tasks.named('processResources', ProcessResources) {
+    from(agentRuntime) { into 'nyx' }
     def properties = [mod_id: mod_id, mod_name: mod_name, mod_version: mod_version,
                       mod_license: mod_license, mod_authors: mod_authors]
     inputs.properties properties
@@ -93,8 +112,36 @@ tasks.withType(Jar).configureEach {
             'Can-Redefine-Classes': 'true',
             'Can-Retransform-Classes': 'true'
     )
-    from({ project.configurations.videoRuntime.collect { zipTree(it) } }) {
-        include 'org/bytedeco/**'
+    if (name in ['jar', 'jarJar']) {
+        exclude { entry -> entry.path.startsWith('io/github/seraphina/nyx/sys/agent/')
+                && entry.path != 'io/github/seraphina/nyx/sys/agent/NyxMain.class' }
+        from({ project.configurations.videoRuntime.collect { zipTree(it) } }) {
+            include 'org/bytedeco/**'
+        }
     }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.register('agentJar', Jar) {
+    archiveClassifier = 'agent'
+    from(sourceSets.main.output) {
+        include 'io/github/seraphina/nyx/Boot.class'
+        include 'io/github/seraphina/nyx/sys/agent/NyxMain.class'
+        include 'nyx/agent-runtime.jar'
+    }
+}
+
+tasks.register('agentTest', JavaExec) {
+    dependsOn tasks.named('agentJar'), tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.seraphina.nyx.sys.agent.AgentIntegrationTest'
+    jvmArgs "-javaagent:${tasks.named('agentJar').get().archiveFile.get().asFile.absolutePath}"
+}
+
+tasks.register('agentAttachTest', JavaExec) {
+    dependsOn tasks.named('agentJar'), tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.seraphina.nyx.sys.agent.AgentIntegrationTest'
+    systemProperty 'jdk.attach.allowAttachSelf', 'true'
+    args tasks.named('agentJar').get().archiveFile.get().asFile.absolutePath
 }

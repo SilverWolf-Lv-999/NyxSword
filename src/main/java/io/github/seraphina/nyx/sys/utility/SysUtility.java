@@ -54,10 +54,10 @@ public class SysUtility {
                 attributes.putValue("Can-Redefine-Classes", "true");
                 attributes.putValue("Can-Retransform-Classes", "true");
                 try (JarOutputStream output = new JarOutputStream(Files.newOutputStream(agent), manifest)) {
-                    for (String name : List.of("io/github/seraphina/nyx/Boot.class", "io/github/seraphina/nyx/sys/agent/NyxMain.class")) {
+                    for (String name : List.of("io/github/seraphina/nyx/Boot.class", "io/github/seraphina/nyx/sys/agent/NyxMain.class", "nyx/agent-runtime.jar")) {
                         try (InputStream input = SysUtility.class.getResourceAsStream("/" + name)) {
                             if (input == null) {
-                                throw new IllegalStateException("Missing agent class: " + name);
+                                throw new IllegalStateException("Missing agent entry: " + name);
                             }
                             output.putNextEntry(new JarEntry(name));
                             input.transferTo(output);
