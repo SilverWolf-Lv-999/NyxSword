@@ -145,3 +145,18 @@ tasks.register('agentAttachTest', JavaExec) {
     systemProperty 'jdk.attach.allowAttachSelf', 'true'
     args tasks.named('agentJar').get().archiveFile.get().asFile.absolutePath
 }
+
+tasks.register('mixinTest', JavaExec) {
+    dependsOn tasks.named('agentJar'), tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.seraphina.nyx.sys.agent.MixinIntegrationTest'
+    jvmArgs "-javaagent:${tasks.named('agentJar').get().archiveFile.get().asFile.absolutePath}"
+}
+
+tasks.register('mixinAttachTest', JavaExec) {
+    dependsOn tasks.named('agentJar'), tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.seraphina.nyx.sys.agent.MixinIntegrationTest'
+    systemProperty 'jdk.attach.allowAttachSelf', 'true'
+    args tasks.named('agentJar').get().archiveFile.get().asFile.absolutePath
+}

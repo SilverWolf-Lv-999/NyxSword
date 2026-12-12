@@ -52,7 +52,7 @@ public class NyxClient {
             LOGGER.info(
                     "Nyx active OpenGL GPU renderer: {} ({})",
                     GL11C.glGetString(GL11C.GL_RENDERER),
-                    GL11C.glGetString(GL11C.GL_VENDOR)
+                    GL11C.glGetString(GL11C.GL_VENDOR) 
             );
         } catch (RuntimeException exception) {
             LOGGER.warn("Nyx cannot query active OpenGL GPU renderer yet", exception);
